@@ -21,6 +21,7 @@ class AppAssets {
   ];
   static const String homeLabel = 'Home';
   static const String cartLabel = 'Cart';
+  static const String wishlistLabel = 'Wishlist';
   static const String profileLabel = 'Profile';
 
   static const String byText = 'by';

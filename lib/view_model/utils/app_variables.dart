@@ -13,6 +13,8 @@ class AppVariables {
   static final ValueNotifier<int> selectedNavIndex = ValueNotifier<int>(0);
   static final ValueNotifier<List<CartItemModel>> cartItems =
   ValueNotifier<List<CartItemModel>>([]);
+  static final ValueNotifier<List<ProductModel>> wishlistItems =
+  ValueNotifier<List<ProductModel>>([]);
 
   static final ValueNotifier<UserModel?> currentUser = ValueNotifier<UserModel?>(
     const UserModel(

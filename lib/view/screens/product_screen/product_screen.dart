@@ -1,3 +1,4 @@
+import 'package:finalproject/model/profile/user_model.dart';
 import 'package:finalproject/view/components/cart_badge.dart';
 import 'package:finalproject/view/screens/profile_screen/profile_screen.dart';
 import 'package:finalproject/view/screens/product_screen/components/category_chip.dart';
@@ -8,6 +9,7 @@ import 'package:finalproject/view_model/utils/app_colors.dart';
 import 'package:finalproject/view_model/utils/app_functions.dart';
 import 'package:finalproject/view_model/utils/app_icons.dart';
 import 'package:finalproject/view_model/utils/app_textstyle.dart';
+import 'package:finalproject/view_model/utils/app_variables.dart';
 import 'package:flutter/material.dart';
 
 class ProductsScreen extends StatefulWidget {
@@ -48,11 +50,16 @@ class _ProductsScreenState extends State<ProductsScreen> {
       key: _scaffoldKey,
       drawer: Drawer(
         child: SafeArea(child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          const UserAccountsDrawerHeader(
-            decoration: BoxDecoration(color: AppColors.backgroundColor),
-            currentAccountPicture: CircleAvatar(child: Icon(Icons.person, size: 34)),
-            accountName: Text('Yousef Elghazalawy'),
-            accountEmail: Text('yousef@example.com'),
+          ValueListenableBuilder<UserModel?>(
+            valueListenable: AppVariables.currentUser,
+            builder: (context, user, _) {
+              return UserAccountsDrawerHeader(
+                decoration: const BoxDecoration(color: AppColors.backgroundColor),
+                currentAccountPicture: const CircleAvatar(child: Icon(Icons.person, size: 34)),
+                accountName: Text(user?.name ?? 'Guest User'),
+                accountEmail: Text(user?.email ?? 'guest@example.com'),
+              );
+            },
           ),
           ListTile(leading: const Icon(Icons.person_outline, color: AppColors.redColor), title: const Text('Profile'), onTap: () {
             Navigator.pop(context);

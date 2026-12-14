@@ -81,6 +81,26 @@ class AppFunctions {
     _notifyCart();
   }
 
+  static void toggleWishlist(ProductModel product) {
+    final list = [...AppVariables.wishlistItems.value];
+    if (list.contains(product)) {
+      list.remove(product);
+    } else {
+      list.add(product);
+    }
+    AppVariables.wishlistItems.value = list;
+  }
+
+  static bool isWishlisted(ProductModel product) {
+    return AppVariables.wishlistItems.value.contains(product);
+  }
+
+  static void removeFromWishlist(ProductModel product) {
+    final list = [...AppVariables.wishlistItems.value];
+    list.remove(product);
+    AppVariables.wishlistItems.value = list;
+  }
+
   static int cartCount() =>
       AppVariables.cartItems.value.fold(0, (sum, i) => sum + i.quantity);
 

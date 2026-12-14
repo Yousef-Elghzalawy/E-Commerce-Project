@@ -1,6 +1,7 @@
+import 'package:finalproject/model/product_model.dart';
 import 'package:finalproject/view/components/cart_badge.dart';
 import 'package:finalproject/view/screens/cart_screen/cart_screen.dart';
-import 'package:finalproject/view/screens/profile_screen/profile_screen.dart';
+import 'package:finalproject/view/screens/wishlist_screen/wishlist_screen.dart';
 import 'package:finalproject/view/screens/product_screen/product_screen.dart';
 import 'package:finalproject/view_model/utils/app_assets.dart';
 import 'package:finalproject/view_model/utils/app_colors.dart';
@@ -16,7 +17,7 @@ class MainScreen extends StatelessWidget {
   static const List<Widget> screens = [
     ProductsScreen(),
     CartScreen(),
-    ProfileScreen(),
+    WishlistScreen(),
   ];
 
   @override
@@ -36,14 +37,23 @@ class MainScreen extends StatelessWidget {
             unselectedLabelStyle: AppTextstyle.navUnselectedStyle,
             currentIndex: index,
             onTap: AppFunctions.selectNav,
-            items: const [
-              BottomNavigationBarItem(
+            items: [
+              const BottomNavigationBarItem(
                   icon: AppIcons.homeIcon, label: AppAssets.homeLabel),
-              BottomNavigationBarItem(
+              const BottomNavigationBarItem(
                   icon: CartBadge(icon: AppIcons.cartIcon),
                   label: AppAssets.cartLabel),
               BottomNavigationBarItem(
-                  icon: AppIcons.profileIcon, label: AppAssets.profileLabel),
+                  icon: ValueListenableBuilder<List<ProductModel>>(
+                    valueListenable: AppVariables.wishlistItems,
+                    builder: (context, items, _) => Badge(
+                      isLabelVisible: items.isNotEmpty,
+                      label: Text('${items.length}'),
+                      backgroundColor: AppColors.redColor,
+                      child: const Icon(Icons.favorite_border),
+                    ),
+                  ),
+                  label: 'Wishlist'),
             ],
           ),
         );

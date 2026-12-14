@@ -1,3 +1,4 @@
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:finalproject/model/profile/user_model.dart';
 import 'package:finalproject/view/screens/auth/components/auth_footer.dart';
 import 'package:finalproject/view/screens/auth/components/auth_header.dart';
@@ -21,49 +22,94 @@ class _LoginScreenState extends State<LoginScreen> {
   final _email = TextEditingController();
   final _password = TextEditingController();
   final _viewModel = AuthViewModel();
+  bool _isLoading = false;
+
   @override
-  void dispose() { _email.dispose(); _password.dispose(); super.dispose(); }
+  void dispose() {
+    _email.dispose();
+    _password.dispose();
+    super.dispose();
+  }
 
-  void _login() {
+  Future<void> _login() async {
     if (_formKey.currentState!.validate()) {
-      final emailText = _email.text.trim();
-      final usernamePart = emailText.split('@').first;
-      final formattedName = usernamePart.isNotEmpty
-          ? usernamePart[0].toUpperCase() + usernamePart.substring(1)
-          : 'User';
+      setState(() => _isLoading = true);
+      try {
+        final credential = await FirebaseAuth.instance.signInWithEmailAndPassword(
+          email: _email.text.trim(),
+          password: _password.text.trim(),
+        );
+        final firebaseUser = credential.user;
+        final emailText = firebaseUser?.email ?? _email.text.trim();
+        final displayName = firebaseUser?.displayName ?? emailText.split('@').first;
+        final formattedName = displayName.isNotEmpty
+            ? displayName[0].toUpperCase() + displayName.substring(1)
+            : 'User';
 
-      AppVariables.currentUser.value = UserModel(
-        name: formattedName,
-        email: emailText,
-      );
+        AppVariables.currentUser.value = UserModel(
+          name: formattedName,
+          email: emailText,
+        );
 
-      Navigator.of(context).pushReplacement(
-        MaterialPageRoute(builder: (_) => const MainScreen()),
-      );
+        if (mounted) {
+          Navigator.of(context).pushReplacement(
+            MaterialPageRoute(builder: (_) => const MainScreen()),
+          );
+        }
+      } on FirebaseAuthException catch (e) {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text(e.message ?? 'Login failed')),
+          );
+        }
+      } catch (e) {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text('Error: $e')),
+          );
+        }
+      } finally {
+        if (mounted) setState(() => _isLoading = false);
+      }
     }
   }
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    body: SafeArea(child: SingleChildScrollView(padding: const EdgeInsets.all(24), child: Form(key: _formKey, child: Column(children: [
-      const AuthHeader(title: 'Welcome Back!', subtitle: 'Login to your account'),
-      const SizedBox(height: 32),
-      CustomTextField(hint: 'Email Address', icon: Icons.email_outlined, controller: _email, validator: _viewModel.validateEmail),
-      const SizedBox(height: 16),
-      CustomTextField(hint: 'Password', icon: Icons.lock_outline, controller: _password, isPassword: true, validator: _viewModel.validatePassword),
-      const SizedBox(height: 24), CustomButton(text: 'Login', onPressed: _login),
-      const SizedBox(height: 16), const Text('OR'), const SizedBox(height: 16),
-      SocialButton(text: 'Continue with Google', icon: Icons.g_mobiledata, onPressed: () {
-        AppVariables.currentUser.value = const UserModel(
-          name: 'Google User',
-          email: 'google.user@gmail.com',
-        );
-        Navigator.of(context).pushReplacement(
-          MaterialPageRoute(builder: (_) => const MainScreen()),
-        );
-      }),
-      const SizedBox(height: 24),
-      AuthFooter(text: "Don't have an account? ", linkText: 'Sign Up', onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const SignUpScreen()))),
-    ])))),
+    body: SafeArea(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.all(24),
+        child: Form(
+          key: _formKey,
+          child: Column(
+            children: [
+              const AuthHeader(title: 'Welcome Back!', subtitle: 'Login to your account'),
+              const SizedBox(height: 32),
+              CustomTextField(hint: 'Email Address', icon: Icons.email_outlined, controller: _email, validator: _viewModel.validateEmail),
+              const SizedBox(height: 16),
+              CustomTextField(hint: 'Password', icon: Icons.lock_outline, controller: _password, isPassword: true, validator: _viewModel.validatePassword),
+              const SizedBox(height: 24),
+              _isLoading
+                  ? const CircularProgressIndicator()
+                  : CustomButton(text: 'Login', onPressed: _login),
+              const SizedBox(height: 16),
+              const Text('OR'),
+              const SizedBox(height: 16),
+              SocialButton(text: 'Continue with Google', icon: Icons.g_mobiledata, onPressed: () {
+                AppVariables.currentUser.value = const UserModel(
+                  name: 'Google User',
+                  email: 'google.user@gmail.com',
+                );
+                Navigator.of(context).pushReplacement(
+                  MaterialPageRoute(builder: (_) => const MainScreen()),
+                );
+              }),
+              const SizedBox(height: 24),
+              AuthFooter(text: "Don't have an account? ", linkText: 'Sign Up', onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const SignUpScreen()))),
+            ],
+          ),
+        ),
+      ),
+    ),
   );
 }

@@ -1,6 +1,6 @@
-# finalproject
+# Shopora
 
-A new Flutter project.
+Shopora is a Flutter shopping app with Firebase Authentication support.
 
 ## Getting Started
 
@@ -15,3 +15,18 @@ A few resources to get you started if this is your first Flutter project:
 For help getting started with Flutter development, view the
 [online documentation](https://docs.flutter.dev/), which offers tutorials,
 samples, guidance on mobile development, and a full API reference.
+
+## Firebase configuration
+
+Firebase credentials are intentionally kept out of this repository. Provide the
+project values at run time with `--dart-define` when launching or building the app:
+
+```sh
+flutter run \
+  --dart-define=FIREBASE_API_KEY=your-api-key \
+  --dart-define=FIREBASE_APP_ID=your-app-id \
+  --dart-define=FIREBASE_MESSAGING_SENDER_ID=your-sender-id \
+  --dart-define=FIREBASE_PROJECT_ID=your-project-id \
+  --dart-define=FIREBASE_AUTH_DOMAIN=your-project.firebaseapp.com \
+  --dart-define=FIREBASE_STORAGE_BUCKET=your-project.appspot.com
+```

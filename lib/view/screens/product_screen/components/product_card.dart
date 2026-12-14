@@ -3,6 +3,7 @@ import 'package:finalproject/view_model/utils/app_colors.dart';
 import 'package:finalproject/view_model/utils/app_functions.dart';
 import 'package:finalproject/view_model/utils/app_icons.dart';
 import 'package:finalproject/view_model/utils/app_textstyle.dart';
+import 'package:finalproject/view_model/utils/app_variables.dart';
 import 'package:flutter/material.dart';
 
 class ProductCard extends StatelessWidget {
@@ -45,6 +46,29 @@ class ProductCard extends StatelessWidget {
                         minimumSize: const Size(34, 34),
                       ),
                       child: AppIcons.cartAddIcon,
+                    ),
+                  ),
+                  Align(
+                    alignment: Alignment.topLeft,
+                    child: ValueListenableBuilder<List<ProductModel>>(
+                      valueListenable: AppVariables.wishlistItems,
+                      builder: (context, wishlist, _) {
+                        final isFav = wishlist.contains(product);
+                        return ElevatedButton(
+                          onPressed: () => AppFunctions.toggleWishlist(product),
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: AppColors.fieldColor,
+                            shape: const CircleBorder(),
+                            padding: EdgeInsets.zero,
+                            minimumSize: const Size(34, 34),
+                          ),
+                          child: Icon(
+                            isFav ? Icons.favorite : Icons.favorite_border,
+                            color: isFav ? AppColors.redColor : AppColors.blackColor,
+                            size: 18,
+                          ),
+                        );
+                      },
                     ),
                   ),
                 ],
